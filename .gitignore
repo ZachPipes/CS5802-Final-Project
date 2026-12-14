@@ -1,0 +1,11 @@
+/Documents/
+/build/
+.cache/
+__pycache__/
+~$*
+*.exe
+*.o
+*.obj
+*.exp
+*.lib
+*.pdb
