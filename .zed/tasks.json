@@ -1,37 +1,42 @@
 [
   {
-    "label": "CUDA - Compile only",
-    "command": "nvcc",
+    "label": "CMake - Compile only",
+    "command": "cmake",
     "args": [
-      "-ccbin",
-      "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.40.33807\\bin\\Hostx64\\x64",
-      "-std=c++17",
-      "-O2",
-      "-c",
-      "src/nbody.cu",
-      "-o",
-      "nbody.obj"
+      "-P",
+      "CMakeLists.txt",
+      "compile"
     ],
     "cwd": "$ZED_WORKTREE_ROOT"
   },
   {
-    "label": "CUDA - Build",
-    "command": "nvcc",
+    "label": "CMake - Compile and build",
+    "command": "cmake",
     "args": [
-      "-ccbin",
-      "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.40.33807\\bin\\Hostx64\\x64",
-      "-std=c++17",
-      "-O2",
-      "src/nbody.cu",
-      "-o",
-      "nbody.exe"
+      "-P",
+      "CMakeLists.txt",
+      "build"
     ],
     "cwd": "$ZED_WORKTREE_ROOT"
   },
   {
-    "label": "CUDA - Run",
-    "command": ".\\nbody.exe",
-    "args": [],
+    "label": "CMake - Run only",
+    "command": "cmake",
+    "args": [
+      "-P",
+      "CMakeLists.txt",
+      "run"
+    ],
+    "cwd": "$ZED_WORKTREE_ROOT"
+  },
+  {
+    "label": "CMake - Compile, build and run",
+    "command": "cmake",
+    "args": [
+      "-P",
+      "CMakeLists.txt",
+      "all"
+    ],
     "cwd": "$ZED_WORKTREE_ROOT"
   }
 ]
