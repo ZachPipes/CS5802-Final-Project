@@ -2,10 +2,10 @@
 
 This simulation will eventually become part of [PhysicsForge](https://github.com/OpenForge-Foundation/physicsforge).
 
-## Test formats
+## Test inputs
 
-Each `.txt` file in [tests/inputs](tests/inputs/) starts with the number of
-bodies, `N`.
+Each `.txt` file starts with the number of bodies, `N`, followed by one
+row per body with seven whitespace-separated values.
 
 | Column | Field | Meaning |
 | --- | --- | --- |
