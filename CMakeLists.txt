@@ -78,9 +78,11 @@ project(NBody LANGUAGES CXX CUDA)
 
 add_library(nbody_objects OBJECT
     src/main.cpp
+    src/utils.cpp
     src/nbody.cpp
     src/nbody.cu
 )
+target_include_directories(nbody_objects PRIVATE include)
 target_compile_features(nbody_objects PRIVATE cxx_std_17 cuda_std_17)
 target_compile_options(nbody_objects PRIVATE
                        $<$<COMPILE_LANGUAGE:CUDA>:--use-local-env>)
