@@ -10,3 +10,4 @@ CompileFlags:
     - "-Xcompiler*"
     - "--generate-code*"
     - "--use-local-env"
+    - "--fmad=false"

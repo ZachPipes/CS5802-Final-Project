@@ -12,8 +12,8 @@ void BenchmarkResult::printHeader(std::ostream& out, int steps, double dt) {
     out << "N-body benchmark  |  " << steps << " steps  |  dt = " << dt
         << '\n';
     out << "\nDataset                   Bodies      CPU (ms)"
-           "     CUDA (ms)        Speedup\n"
-        << std::string(75, '-') << '\n';
+           "          CUDA (ms)        Speedup\n"
+        << std::string(80, '-') << '\n';
 }
 
 std::ostream& operator<<(std::ostream& out, const BenchmarkResult& result) {
@@ -21,7 +21,7 @@ std::ostream& operator<<(std::ostream& out, const BenchmarkResult& result) {
     row << std::left << std::setw(24) << result.dataset << std::right
         << std::setw(8) << result.bodyCount << std::fixed
         << std::setprecision(4) << std::setw(14) << result.cpuMs
-        << std::setw(14) << result.cudaMs
+        << std::setw(19) << result.cudaMs
         << std::setw(14) << std::setprecision(2)
         << result.cpuMs / result.cudaMs << 'x';
 
@@ -31,14 +31,20 @@ std::ostream& operator<<(std::ostream& out, const BenchmarkResult& result) {
 
 std::vector<std::string> getTestFiles() {
     std::vector<std::string> files;
-    const std::filesystem::directory_iterator inputs("tests/inputs");
-    for (const auto& entry : inputs) {
-        if (entry.is_regular_file() && entry.path().extension() == ".txt") {
-            files.push_back(entry.path().generic_string());
+    for (const char* folder : {"tests/unittests", "tests/performance"}) {
+        const std::filesystem::directory_iterator inputs(folder);
+        std::vector<std::string> group;
+        for (const std::filesystem::directory_entry& entry : inputs) {
+            if (entry.is_regular_file() && entry.path().extension() == ".txt") {
+                group.push_back(entry.path().generic_string());
+            }
         }
+        std::sort(group.begin(), group.end(),
+                  [](const std::string& a, const std::string& b) {
+                      return a.size() == b.size() ? a < b : a.size() < b.size();
+                  });
+        files.insert(files.end(), group.begin(), group.end());
     }
-
-    std::sort(files.begin(), files.end());
     return files;
 }
 
