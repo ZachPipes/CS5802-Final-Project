@@ -1,3 +1,4 @@
+#include <filesystem>
 #include <string>
 #include <vector>
 #include <iostream>
@@ -12,20 +13,25 @@ int main() {
     const double dt = 0.001;
     std::vector<std::string> testFiles = getTestFiles();
 
-    for (std::string test : testFiles) {
+    BenchmarkResult::printHeader(std::cout, steps, dt);
+
+    for (const std::string& test : testFiles) {
         // Setup
         Bodies bodies = readInput(test);
-        std::cout << test << std::endl;
 
         // CPU
-        auto cpuStart = std::chrono::steady_clock::now();
+        std::chrono::steady_clock::time_point cpuStart =
+            std::chrono::steady_clock::now();
         Bodies cpuResults = simulateCPU(bodies, steps, dt);
-        auto cpuEnd = std::chrono::steady_clock::now();
+        std::chrono::steady_clock::time_point cpuEnd =
+            std::chrono::steady_clock::now();
 
         // CUDA
-        auto cudaStart = std::chrono::steady_clock::now();
+        std::chrono::steady_clock::time_point cudaStart =
+            std::chrono::steady_clock::now();
         Bodies cudaResults = simulateCUDA(bodies, steps, dt);
-        auto cudaEnd = std::chrono::steady_clock::now();
+        std::chrono::steady_clock::time_point cudaEnd =
+            std::chrono::steady_clock::now();
 
         // Validate values
         // Check CPU against CUDA
@@ -37,6 +43,9 @@ int main() {
         double cudaTime =
             std::chrono::duration<double, std::milli>(cudaEnd - cudaStart)
                 .count();
-        double speedup = cpuTime / cudaTime;
+        const BenchmarkResult result{
+            std::filesystem::path(test).filename().string(),
+            bodies.n, cpuTime, cudaTime};
+        std::cout << result << std::endl;
     }
 }

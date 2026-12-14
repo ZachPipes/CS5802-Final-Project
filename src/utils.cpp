@@ -3,9 +3,31 @@
 #include <string>
 #include <filesystem>
 #include <fstream>
+#include <iomanip>
 #include <iostream>
 #include <sstream>
 #include <stdexcept>
+
+void BenchmarkResult::printHeader(std::ostream& out, int steps, double dt) {
+    out << "N-body benchmark  |  " << steps << " steps  |  dt = " << dt
+        << '\n';
+    out << "\nDataset                   Bodies      CPU (ms)"
+           "     CUDA (ms)        Speedup\n"
+        << std::string(75, '-') << '\n';
+}
+
+std::ostream& operator<<(std::ostream& out, const BenchmarkResult& result) {
+    std::ostringstream row;
+    row << std::left << std::setw(24) << result.dataset << std::right
+        << std::setw(8) << result.bodyCount << std::fixed
+        << std::setprecision(4) << std::setw(14) << result.cpuMs
+        << std::setw(14) << result.cudaMs
+        << std::setw(14) << std::setprecision(2)
+        << result.cpuMs / result.cudaMs << 'x';
+
+
+    return out << row.str();
+}
 
 std::vector<std::string> getTestFiles() {
     std::vector<std::string> files;
