@@ -21,7 +21,8 @@ if(CMAKE_SCRIPT_MODE_FILE)
     elseif(action STREQUAL "all")
         set(target run)
     else()
-        message(FATAL_ERROR "Usage: cmake -P CMakeLists.txt compile|build|run|all")
+        message(FATAL_ERROR
+                "Usage: cmake -P CMakeLists.txt compile|build|run|all")
     endif()
 
     set(vs "C:/Program Files/Microsoft Visual Studio/18/Community")
@@ -30,12 +31,37 @@ if(CMAKE_SCRIPT_MODE_FILE)
     set(version "10.0.26100.0")
     set(inc "${sdk}/Include/${version}")
     set(lib "${sdk}/Lib/${version}")
-    set(cmake "${vs}/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake.exe")
+    string(CONCAT cmake
+        "${vs}/Common7/IDE/CommonExtensions/Microsoft"
+        "/CMake/CMake/bin/cmake.exe"
+    )
+    if(NOT EXISTS "${cmake}")
+        message(FATAL_ERROR "Cannot find CMake at '${cmake}'")
+    endif()
 
-    # CUDA 13.1 accepts MSVC 14.40. Only 14.50 has the x64 runtime here.
-    set(ENV{PATH} "${msvc}/14.40.33807/bin/Hostx64/x64;${sdk}/bin/${version}/x64;$ENV{USERPROFILE}/.dev/ninja;$ENV{PATH}")
-    set(ENV{INCLUDE} "${msvc}/14.40.33807/include;${vs}/VC/Auxiliary/VS/include;${inc}/ucrt;${inc}/um;${inc}/shared;${inc}/winrt;${inc}/cppwinrt")
-    set(ENV{LIB} "${msvc}/14.50.35717/lib/x64;${lib}/ucrt/x64;${lib}/um/x64")
+    string(CONCAT tool_path
+        "${msvc}/14.40.33807/bin/Hostx64/x64;"
+        "${sdk}/bin/${version}/x64;"
+        "$ENV{USERPROFILE}/.dev/ninja;"
+        "$ENV{PATH}"
+    )
+    string(CONCAT include_path
+        "${msvc}/14.40.33807/include;"
+        "${vs}/VC/Auxiliary/VS/include;"
+        "${inc}/ucrt;"
+        "${inc}/um;"
+        "${inc}/shared;"
+        "${inc}/winrt;"
+        "${inc}/cppwinrt"
+    )
+    string(CONCAT library_path
+        "${msvc}/14.50.35717/lib/x64;"
+        "${lib}/ucrt/x64;"
+        "${lib}/um/x64"
+    )
+    set(ENV{PATH} "${tool_path}")
+    set(ENV{INCLUDE} "${include_path}")
+    set(ENV{LIB} "${library_path}")
 
     execute_process(COMMAND "${cmake}" -S "${root}" -B "${out}" -G Ninja
                     COMMAND_ERROR_IS_FATAL ANY)
@@ -47,11 +73,17 @@ endif()
 set(CMAKE_BUILD_TYPE Release)
 set(CMAKE_TRY_COMPILE_CONFIGURATION Release)
 set(CMAKE_CUDA_ARCHITECTURES 86) # RTX 3060
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 project(NBody LANGUAGES CXX CUDA)
 
-add_library(nbody_objects OBJECT src/nbody.cu)
-target_compile_features(nbody_objects PRIVATE cuda_std_17)
-target_compile_options(nbody_objects PRIVATE --use-local-env)
+add_library(nbody_objects OBJECT
+    src/main.cpp
+    src/nbody.cpp
+    src/nbody.cu
+)
+target_compile_features(nbody_objects PRIVATE cxx_std_17 cuda_std_17)
+target_compile_options(nbody_objects PRIVATE
+                       $<$<COMPILE_LANGUAGE:CUDA>:--use-local-env>)
 add_executable(nbody $<TARGET_OBJECTS:nbody_objects>)
 set_target_properties(nbody PROPERTIES LINKER_LANGUAGE CUDA)
 
@@ -61,4 +93,3 @@ add_custom_target(run
     DEPENDS nbody
     USES_TERMINAL
     VERBATIM)
-
