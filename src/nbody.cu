@@ -104,5 +104,6 @@ Bodies simulateCUDA(const Bodies& initial, int steps, double dt) {
         checkCUDA(
             cudaMemcpy(host[k], data + k * n, bytes, cudaMemcpyDeviceToHost));
     }
+
     return bodies;
 }

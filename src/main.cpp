@@ -1,3 +1,4 @@
+#include <cmath>
 #include <filesystem>
 #include <string>
 #include <vector>
@@ -33,8 +34,22 @@ int main() {
         std::chrono::steady_clock::time_point cudaEnd =
             std::chrono::steady_clock::now();
 
-        // Validate values
-        // Check CPU against CUDA
+        // Validate final positions, velocities and accelerations.
+        constexpr double tolerance = 1e-10;
+        for (int i = 0; i < bodies.n; ++i) {
+            if (!(std::abs(cpuResults.x[i] - cudaResults.x[i]) <= tolerance &&
+                  std::abs(cpuResults.y[i] - cudaResults.y[i]) <= tolerance &&
+                  std::abs(cpuResults.z[i] - cudaResults.z[i]) <= tolerance &&
+                  std::abs(cpuResults.vx[i] - cudaResults.vx[i]) <= tolerance &&
+                  std::abs(cpuResults.vy[i] - cudaResults.vy[i]) <= tolerance &&
+                  std::abs(cpuResults.vz[i] - cudaResults.vz[i]) <= tolerance &&
+                  std::abs(cpuResults.ax[i] - cudaResults.ax[i]) <= tolerance &&
+                  std::abs(cpuResults.ay[i] - cudaResults.ay[i]) <= tolerance &&
+                  std::abs(cpuResults.az[i] - cudaResults.az[i]) <= tolerance)) {
+                std::cerr << "Mismatch in " << test << " at body " << i << '\n';
+                return 1;
+            }
+        }
 
         // Comparison
         double cpuTime =
@@ -48,4 +63,5 @@ int main() {
             bodies.n, cpuTime, cudaTime};
         std::cout << result << std::endl;
     }
+    return 0;
 }
